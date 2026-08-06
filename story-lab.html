@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story Lab — Deconstructing Brand Narrative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E9EAE4;--surface:#FCFCFA;--surface-2:#F4F4EF;
+    --ink:#1A2530;--ink-soft:#586470;--ink-faint:#8A9399;
+    --line:#D4D5CD;--line-soft:#E2E2DB;
+    --build:#234A70;--build-soft:#E4EBF2;
+    --judge:#A9611F;--judge-soft:#F1E6D6;
+    --mark:#D9E64A;--mark-deep:#B7C523;
+    --good:#3E7A5A;--good-soft:#E7F1EB;--bad:#BF5027;--bad-soft:#F8E9E2;
+    --shadow:0 1px 0 rgba(26,37,48,.04), 0 12px 30px -18px rgba(26,37,48,.28);
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .serif{font-family:"Newsreader",Georgia,serif}
+  h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+  button{font-family:inherit;cursor:pointer}
+  textarea,input,select{font-family:inherit}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.top{position:sticky;top:0;z-index:40;background:rgba(233,234,228,.86);backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:16px;height:64px}
+  .brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+  .brand .logo{font-family:"JetBrains Mono";font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--ink);background:var(--mark);padding:6px 10px;border-radius:6px;white-space:nowrap}
+  .brand .sub{font-size:13px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft);font-size:12px;font-weight:600;letter-spacing:.04em;padding:8px 12px;border-radius:8px}
+  .ghost:hover{border-color:var(--ink);color:var(--ink)}
+  .example-cta{border-color:var(--mark-deep);color:var(--ink);font-weight:700}
+  .example-cta:hover{background:var(--mark);border-color:var(--mark-deep);color:var(--ink)}
+
+  .layout{display:grid;grid-template-columns:210px 1fr;gap:34px;padding:34px 0 90px}
+  .rail{position:sticky;top:96px;align-self:start}
+  .rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .rail button{width:100%;display:flex;align-items:center;gap:12px;background:transparent;border:0;padding:12px;border-radius:10px;text-align:left;color:var(--ink-soft)}
+  .rail button:hover:not(:disabled){background:var(--surface-2)}
+  .rail button:disabled{opacity:.4;cursor:not-allowed}
+  .rail .num{font-family:"JetBrains Mono";font-size:11px;font-weight:700;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;flex:none;background:var(--surface)}
+  .rail .lbl{font-size:13.5px;font-weight:600}
+  .rail .done .num{background:var(--build);color:#fff;border-color:var(--build)}
+  .rail .active button{background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
+  .rail .active .num{background:var(--mark);border-color:var(--mark-deep);color:var(--ink)}
+  .rail-tag{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.16em;color:var(--ink-faint);padding:0 12px 14px;text-transform:uppercase}
+
+  .stage{display:none;animation:rise .4s ease both}
+  .stage.on{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .eyebrow{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+  .eyebrow b{color:var(--build);font-weight:700}
+  .eyebrow.judge b{color:var(--judge)}
+  .stage h2{font-family:"Newsreader";font-size:clamp(30px,4vw,42px);line-height:1.04;margin:10px 0 0;font-weight:500}
+  .stage h2 em{font-style:italic;color:var(--ink-soft)}
+  .lede{font-size:16.5px;color:var(--ink-soft);max-width:64ch;margin:14px 0 0;line-height:1.55}
+  .ex-inline{background:none;border:0;color:var(--build);font-weight:700;font-size:13.5px;padding:10px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--mark-deep)}
+  .ex-inline:hover{color:var(--ink)}
+  .panel{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card-pad{padding:22px 24px}
+  .card-head{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .card-head .dot{width:8px;height:8px;border-radius:2px;background:var(--build)}
+  .card-head.j .dot{background:var(--judge)}
+
+  /* story picker */
+  .grid-stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:14px;margin-top:26px}
+  .story-card{text-align:left;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:16px;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative}
+  .story-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line)}
+  .story-card .kicker{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase}
+  .story-card h3{font-family:"Newsreader";font-size:20px;font-weight:600;margin:7px 0 6px;line-height:1.1}
+  .story-card p{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.5}
+  .story-card.sel{border-color:var(--build);box-shadow:0 0 0 2px var(--build) inset,var(--shadow)}
+  .story-card.sel::after{content:"✓ chosen";position:absolute;top:12px;right:12px;font-family:"JetBrains Mono";font-size:9.5px;letter-spacing:.08em;color:var(--build);font-weight:700}
+
+  .readout{border-left:3px solid var(--mark);padding:2px 0 2px 16px;margin:0 0 22px}
+  .readout .kicker{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase}
+  .readout h3{font-family:"Newsreader";font-size:22px;font-weight:600;margin:4px 0 6px}
+  .readout p{font-size:14px;color:var(--ink-soft);margin:0;line-height:1.55}
+
+  /* ---- matching ---- */
+  .how{display:flex;gap:10px;align-items:flex-start;background:var(--build-soft);border-radius:10px;padding:12px 16px;margin-top:24px;font-size:13.5px;color:var(--build);line-height:1.5}
+  .how.j{background:var(--judge-soft);color:var(--judge)}
+  .how b{font-weight:700}
+  .answer-bank{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:12px;padding:16px 18px;margin-top:16px}
+  .bank-h{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+  .bank-item{display:flex;gap:12px;padding:8px 0;font-size:13.5px;line-height:1.45;border-top:1px solid var(--line-soft)}
+  .bank-letter{font-family:"JetBrains Mono";font-weight:700;font-size:12px;width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:6px;background:var(--build);color:#fff}
+  .answer-bank.j .bank-letter{background:var(--judge)}
+
+  .match-list{margin-top:8px}
+  .subhead{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--judge);font-weight:700;margin:22px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--line-soft)}
+  .subhead:first-child{margin-top:8px}
+  .match-row{padding:15px 0;border-bottom:1px solid var(--line-soft)}
+  .match-row:last-child{border-bottom:0}
+  .match-q{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .m-beat{font-family:"JetBrains Mono";font-size:10px;font-weight:700;letter-spacing:.1em;color:#fff;background:var(--build);padding:3px 7px;border-radius:5px;text-transform:uppercase;flex:none}
+  .match-row.j .m-beat{background:var(--judge)}
+  .match-q h4{font-size:14.5px;font-weight:700;margin:0}
+  .match-hint{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;line-height:1.45}
+  .match-ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  select.pair{appearance:none;-webkit-appearance:none;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 38px 9px 14px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;min-width:120px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%235A6470' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 13px center}
+  select.pair:focus{outline:none;border-color:var(--build);box-shadow:0 0 0 3px var(--build-soft)}
+  .chosen-text{font-size:13px;color:var(--ink-soft);line-height:1.4;flex:1;min-width:180px}
+  .pair-mark{font-family:"JetBrains Mono";font-weight:700;font-size:15px;width:22px;flex:none}
+  .match-row.right select.pair{border-color:var(--good);background:var(--good-soft)}
+  .match-row.wrong select.pair{border-color:var(--bad);background:var(--bad-soft)}
+  .fix{font-size:12.5px;margin-top:9px;font-weight:600;line-height:1.4}
+  .fix.ok{color:var(--good)}.fix.no{color:var(--bad)}
+  .checkbar{display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap}
+  .score-pill{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono";font-weight:700;font-size:13px;background:var(--mark);color:var(--ink);padding:9px 15px;border-radius:9px}
+  .score-pill.hide{display:none}
+
+  .cols{display:grid;grid-template-columns:1.12fr .88fr;gap:26px;margin-top:24px;align-items:start}
+  .pyramid-wrap{position:sticky;top:96px}
+  svg .beat-line{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 5}
+  svg .beat-line.live{stroke:var(--build);stroke-dasharray:none;transition:stroke .4s}
+  svg .node{transition:all .3s}
+  svg .node circle{fill:var(--surface);stroke:var(--line);stroke-width:2}
+  svg .node.filled circle{fill:var(--build);stroke:var(--build)}
+  svg .node.correct circle{fill:var(--good);stroke:var(--good)}
+  svg .node.incorrect circle{fill:var(--bad-soft);stroke:var(--bad)}
+  svg .node text.n-lbl{font-family:"JetBrains Mono";font-size:10px;fill:var(--ink-soft);font-weight:500}
+  svg .node.filled text.n-lbl,svg .node.correct text.n-lbl{fill:var(--ink);font-weight:700}
+  svg .node text.n-tick{font-family:"JetBrains Mono";font-size:12px;font-weight:700;fill:#fff}
+  .pyramid-note{font-size:12px;color:var(--ink-soft);margin-top:8px;line-height:1.45;text-align:center}
+
+  /* synthesis */
+  .matrix-shell{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:26px;align-items:start}
+  .matrix-box{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:12px;cursor:crosshair;background:
+    linear-gradient(var(--line-soft) 1px,transparent 1px) 0 0/100% 25%,
+    linear-gradient(90deg,var(--line-soft) 1px,transparent 1px) 0 0/25% 100%,var(--surface);overflow:hidden}
+  .quad{position:absolute;width:50%;height:50%;display:flex;flex-direction:column;justify-content:center;padding:14px;gap:2px;pointer-events:none}
+  .quad .qn{font-family:"Newsreader";font-size:16px;font-weight:600;line-height:1.05}
+  .quad .qd{font-size:10.5px;color:var(--ink-soft);line-height:1.3}
+  .q-tl{top:0;left:0}.q-tr{top:0;right:0;text-align:right;align-items:flex-end}
+  .q-bl{bottom:0;left:0}.q-br{bottom:0;right:0;text-align:right;align-items:flex-end}
+  .axis{position:absolute;font-family:"JetBrains Mono";font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);pointer-events:none}
+  .axis.x{bottom:6px;left:50%;transform:translateX(-50%)}
+  .axis.y{top:50%;left:6px;transform:translateY(-50%) rotate(-90deg);transform-origin:left}
+  .marker{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--mark);border:2px solid var(--ink);transform:translate(-50%,50%);transition:all .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 4px 12px -3px rgba(26,37,48,.4);z-index:3;display:none}
+  .marker.show{display:block}
+  .marker::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--ink)}
+  .place-hint{font-size:12.5px;color:var(--ink-soft);margin-top:12px;line-height:1.45;text-align:center}
+
+  .standing-scale{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+  .standing-scale button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:11px 13px;text-align:left;transition:all .15s}
+  .standing-scale button .st{font-weight:700;font-size:13px;display:block}
+  .standing-scale button .sd{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
+  .standing-scale button.on{border-color:var(--judge);box-shadow:0 0 0 2px var(--judge) inset;background:var(--judge-soft)}
+  .reveal-box{margin-top:16px;background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--ink-soft);line-height:1.5;display:none}
+  .reveal-box.show{display:block}
+  .reveal-box b{color:var(--ink)}
+  .reveal-box .rl{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--judge);font-weight:700;display:block;margin-bottom:6px}
+
+  /* brief */
+  .brief-doc{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .brief-head{padding:26px 32px;border-bottom:1px solid var(--line-soft);background:var(--surface-2)}
+  .brief-head .kicker{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+  .brief-head h3{font-family:"Newsreader";font-size:26px;font-weight:600;margin:6px 0 0}
+  .brief-body{padding:26px 32px}
+  .brief-sec{margin-bottom:24px}
+  .brief-sec:last-child{margin-bottom:0}
+  .brief-sec .h{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--build);font-weight:700;margin-bottom:10px;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+  .brief-sec.j .h{color:var(--judge)}
+  .brief-row{display:grid;grid-template-columns:158px 1fr;gap:14px;padding:7px 0;font-size:14px;align-items:baseline}
+  .brief-row .k{font-weight:700;font-size:12.5px;color:var(--ink-soft)}
+  .brief-row .v{line-height:1.55}
+  .brief-row .v.empty{color:var(--ink-faint);font-style:italic}
+  .tick{font-family:"JetBrains Mono";font-weight:700}
+  .tick.ok{color:var(--good)}.tick.no{color:var(--bad)}
+  .verdict{display:inline-block;font-family:"JetBrains Mono";font-size:12px;font-weight:700;padding:5px 11px;border-radius:7px;background:var(--mark);color:var(--ink);letter-spacing:.02em}
+
+  .debrief{margin-top:26px;background:var(--build);color:#EAF0F6;border-radius:var(--r);padding:26px 30px}
+  .debrief .eyebrow{color:#9FB6CE}
+  .debrief h3{font-family:"Newsreader";font-size:22px;font-weight:500;margin:8px 0 16px;color:#fff}
+  .debrief ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+  .debrief li{display:flex;gap:12px;font-size:14.5px;line-height:1.5}
+  .debrief li .n{font-family:"JetBrains Mono";font-size:11px;font-weight:700;color:var(--mark);flex:none;padding-top:2px}
+
+  .navbar{display:flex;align-items:center;justify-content:space-between;margin-top:34px;gap:14px}
+  .btn{border:0;border-radius:10px;padding:13px 22px;font-size:14px;font-weight:700;transition:transform .12s,filter .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{filter:brightness(1.12)}
+  .btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .btn-back{background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
+  .btn-back:hover{border-color:var(--ink);color:var(--ink)}
+  .btn-check{background:var(--build);color:#fff}
+  .btn-check.j{background:var(--judge)}
+  .team-in{display:flex;align-items:center;gap:10px;margin-top:20px}
+  .team-in label{font-size:12.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+  .team-in input{max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:14.5px;color:var(--ink)}
+  .team-in input:focus{outline:none;border-color:var(--build);box-shadow:0 0 0 3px var(--build-soft)}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:80}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(26,37,48,.55);backdrop-filter:blur(3px);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+  .modal-overlay.open{display:flex}
+  .modal{max-width:780px;width:100%;background:var(--surface);border-radius:16px;box-shadow:0 30px 90px -25px rgba(0,0,0,.55);animation:rise .3s ease both;position:relative;overflow:hidden}
+  .modal .mclose{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font-size:14px;z-index:2}
+  .modal .mclose:hover{border-color:var(--ink);color:var(--ink)}
+  .ex-note{background:var(--mark);color:var(--ink);font-size:13px;padding:11px 32px;line-height:1.45}
+
+  @media(max-width:860px){
+    .layout{grid-template-columns:1fr;gap:20px;padding:22px 0 70px}
+    .rail{position:static}
+    .rail ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px}
+    .rail button{flex-direction:column;gap:6px;min-width:78px;padding:10px 8px}
+    .rail .lbl{font-size:11px}
+    .rail-tag{display:none}
+    .cols,.matrix-shell{grid-template-columns:1fr}
+    .pyramid-wrap{position:static}
+    .brief-row{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media print{
+    header.top,.rail,.navbar,.top-actions,.debrief .eyebrow{display:none!important}
+    body{background:#fff}
+    .layout{grid-template-columns:1fr;padding:0}
+    .stage{display:none!important}
+    #stage-4{display:block!important}
+    .brief-doc,.panel{box-shadow:none;border:1px solid #ccc}
+    .modal-overlay{display:none!important}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="logo">STORY&nbsp;LAB</span>
+      <span class="sub">Deconstructing brand narrative · two lenses</span>
+    </div>
+    <div class="top-actions">
+      <button class="ghost example-cta" id="exampleBtn">◆ Worked example</button>
+      <button class="ghost" id="resetBtn">Reset</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="rail" aria-label="Activity stages">
+    <div class="rail-tag">Workflow</div>
+    <ol id="rail"></ol>
+  </nav>
+
+  <main id="canvas">
+
+    <!-- STAGE 0 -->
+    <section class="stage" id="stage-0" aria-labelledby="s0h">
+      <p class="eyebrow">Stage <b>01</b> / Choose your brand</p>
+      <h2 id="s0h" class="serif">Pick one brand story to <em>put on the table.</em></h2>
+      <p class="lede">Each group takes a different brand. All five are celebrated campaigns — and all five are arguable. You'll <b>pair</b> each framework question to its best answer, check your work, then place the brand on the map and make a call.</p>
+      <div class="grid-stories" id="storyGrid"></div>
+    </section>
+
+    <!-- STAGE 1 : deconstruct -->
+    <section class="stage" id="stage-1" aria-labelledby="s1h">
+      <p class="eyebrow"><b>Lens A</b> · Mills &amp; John (2021)</p>
+      <h2 id="s1h" class="serif">Deconstruct the <em>architecture.</em></h2>
+      <p class="lede">Mills &amp; John treat a brand story as an engineered object — <b>plot, character, purpose</b>. Below is a scrambled answer bank. Pair each question to the statement that fits your brand.</p>
+      <button class="ex-inline" id="exampleBtn2">See a fully worked example first →</button>
+
+      <div class="readout" id="ro1"></div>
+      <div class="how"><span>◆</span><span><b>How to pair:</b> read the answer bank, then use each dropdown to pick the letter of the statement that answers that question. Hit <b>Check pairings</b> when you're done — it grades instantly, and you can adjust and re-check.</span></div>
+
+      <div class="answer-bank" id="bankA"></div>
+
+      <div class="cols">
+        <div>
+          <div class="match-list" id="matchA"></div>
+          <div class="checkbar">
+            <button class="btn btn-check" id="checkA">Check pairings</button>
+            <span class="score-pill hide" id="scoreA"></span>
+          </div>
+        </div>
+        <div class="pyramid-wrap">
+          <div class="panel card-pad">
+            <div class="card-head"><span class="dot"></span>Plot pyramid — live</div>
+            <svg viewBox="0 0 400 240" width="100%" role="img" aria-label="Plot pyramid filling as beats are paired">
+              <path id="ppLine" class="beat-line" d="M40 195 L150 120 L235 45 L360 195"/>
+              <g class="node" data-node="problem" transform="translate(40,195)"><circle r="13"/><text class="n-tick" text-anchor="middle" dy="4"></text><text class="n-lbl" text-anchor="middle" y="30">problem</text></g>
+              <g class="node" data-node="conflict" transform="translate(150,120)"><circle r="13"/><text class="n-tick" text-anchor="middle" dy="4"></text><text class="n-lbl" text-anchor="middle" y="-24">conflict</text></g>
+              <g class="node" data-node="climax" transform="translate(235,45)"><circle r="13"/><text class="n-tick" text-anchor="middle" dy="4"></text><text class="n-lbl" text-anchor="middle" y="-24">climax</text></g>
+              <g class="node" data-node="resolution" transform="translate(360,195)"><circle r="13"/><text class="n-tick" text-anchor="middle" dy="4"></text><text class="n-lbl" text-anchor="middle" y="30">resolution</text></g>
+            </svg>
+            <p class="pyramid-note" id="ppNote">Nodes fill as you pair each plot beat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2 : evaluate -->
+    <section class="stage" id="stage-2" aria-labelledby="s2h">
+      <p class="eyebrow judge"><b>Lens B</b> · Fisher's narrative rationality</p>
+      <h2 id="s2h" class="serif">Judge whether it actually <em>persuades.</em></h2>
+      <p class="lede">Fisher splits narrative rationality into <b>narrative probability</b> (does it hold together?) and <b>narrative fidelity</b> (does the reasoning — and its values — ring true?). Pair each question to the best read for your brand.</p>
+
+      <div class="readout" id="ro2"></div>
+      <div class="how j"><span>◆</span><span><b>Same drill:</b> match each of the four questions to a statement from the bank, then <b>Check pairings</b>.</span></div>
+
+      <div class="answer-bank j" id="bankB"></div>
+      <div class="match-list" id="matchB"></div>
+      <div class="checkbar">
+        <button class="btn btn-check j" id="checkB">Check pairings</button>
+        <span class="score-pill hide" id="scoreB"></span>
+      </div>
+    </section>
+
+    <!-- STAGE 3 : synthesize -->
+    <section class="stage" id="stage-3" aria-labelledby="s3h">
+      <p class="eyebrow">Synthesis · where the two lenses meet</p>
+      <h2 id="s3h" class="serif">Architecture meets <em>persuasion.</em></h2>
+      <p class="lede">Now the judgment calls — these have no single right answer. <b>Click the map</b> to place your brand, choose how much standing it has earned, then reveal one defensible reading to argue against.</p>
+
+      <div class="matrix-shell">
+        <div>
+          <div class="matrix-box" id="matrix">
+            <div class="quad q-tl"><span class="qn">Resonant but muddled</span><span class="qd">Hits a nerve, but the story doesn't hold.</span></div>
+            <div class="quad q-tr"><span class="qn">Compelling &amp; credible</span><span class="qd">Well-built and it rings true.</span></div>
+            <div class="quad q-bl"><span class="qn">Falls flat</span><span class="qd">Neither coherent nor resonant.</span></div>
+            <div class="quad q-br"><span class="qn">Polished but hollow</span><span class="qd">Slick build, no fidelity — reads as spin.</span></div>
+            <div class="axis x">Coherence →</div>
+            <div class="axis y">Fidelity →</div>
+            <div class="marker" id="matrixDot"></div>
+          </div>
+          <p class="place-hint" id="matrixNote">Click anywhere on the map to place your brand.</p>
+        </div>
+        <div>
+          <div class="panel card-pad">
+            <div class="card-head j"><span class="dot"></span>The bridge question</div>
+            <div class="match-q"><span class="m-beat" style="background:var(--judge)">Both lenses</span><h4 style="color:var(--judge)">Has the brand earned its role?</h4></div>
+            <p class="match-hint" style="margin-bottom:2px">Mills &amp; John let the brand cast itself as hero or guide. Fisher's "free of contradictions" test asks whether that casting is believable given how the brand actually behaves. Where actions contradict the narrated values, a well-built story fails on fidelity.</p>
+            <div class="standing-scale" id="standingScale">
+              <button data-standing="earned"><span class="st">Earned</span><span class="sd">Actions back the story. Standing is credible.</span></button>
+              <button data-standing="claimed"><span class="st">Claimed</span><span class="sd">Plausible, but not yet proven by conduct.</span></button>
+              <button data-standing="borrowed"><span class="st">Borrowed</span><span class="sd">Leans on values the brand hasn't lived — fragile.</span></button>
+            </div>
+            <button class="btn btn-back" id="revealBtn" style="margin-top:8px">Reveal a defensible reading</button>
+            <div class="reveal-box" id="revealBox"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4 : brief -->
+    <section class="stage" id="stage-4" aria-labelledby="s4h">
+      <p class="eyebrow">Deliverable · present &amp; debate</p>
+      <h2 id="s4h" class="serif">Your deconstruction <em>brief.</em></h2>
+      <p class="lede">Your pairings, score, and call — assembled to present. Add a team name, then copy, print, or save as PDF.</p>
+      <div class="team-in"><label for="teamName">Team / analyst</label><input type="text" id="teamName" placeholder="e.g. Team Narrative Ops"></div>
+      <div class="brief-doc" id="briefDoc" style="margin-top:20px"></div>
+
+      <div class="debrief">
+        <p class="eyebrow">For the debrief</p>
+        <h3 class="serif">Questions to run the room</h3>
+        <ul>
+          <li><span class="n">Q1</span><span>On <em>"is the plot free of contradictions?"</em> — the sharpest contradictions sat between the story and the <em>teller</em>. Which brand had the widest gap between message and messenger?</span></li>
+          <li><span class="n">Q2</span><span><em>Logic of Reasons</em> vs <em>Logic of Good Reasons</em>: find a brand whose reasoning is perfectly sound, yet whose <em>values</em> you'd still question. What does that split reveal?</span></li>
+          <li><span class="n">Q3</span><span>Fidelity is audience-relative. Where did two groups place the same brand in different quadrants — and whose values were doing the judging?</span></li>
+          <li><span class="n">Q4</span><span>If a group scored <em>claimed</em> or <em>borrowed</em> standing — what would the brand have to <em>do</em> (not say) to earn it?</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="navbar">
+      <button class="btn btn-back" id="backBtn">← Back</button>
+      <div id="navRight"></div>
+    </div>
+  </main>
+</div>
+
+<!-- worked example modal -->
+<div class="modal-overlay" id="exOverlay" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+  <div class="modal">
+    <button class="mclose" id="exClose" aria-label="Close worked example">✕</button>
+    <div class="brief-head">
+      <span class="kicker">Worked example · answer key</span>
+      <h3 id="exTitle" class="serif">Dove — Real Beauty Sketches</h3>
+    </div>
+    <div class="ex-note">One <b>defensible</b> reading. The reasoning is the point — this is the model your pairings are working toward.</div>
+    <div class="brief-body">
+      <div class="brief-sec">
+        <div class="h">The specimen</div>
+        <div class="brief-row"><span class="k">Story</span><span class="v">A forensic artist sketches each woman twice — once from her own description, once from a stranger's. The self-described portraits come out plainer, dramatising that women underestimate their own beauty.</span></div>
+      </div>
+      <div class="brief-sec">
+        <div class="h">Lens A — Architecture (Mills &amp; John)</div>
+        <div class="brief-row"><span class="k">Problem recognition</span><span class="v">A woman's distorted self-image — the gap between how she actually looks and the diminished way she sees herself. The want: a truer, kinder relationship with her own appearance.</span></div>
+        <div class="brief-row"><span class="k">Conflict</span><span class="v">Internal and emotional. Describing herself to the unseen artist, each woman volunteers her flaws; the obstacle is her own harsh inner narrator.</span></div>
+        <div class="brief-row"><span class="k">Climax</span><span class="v">The reveal — the two sketches side by side, the stranger's warmer and truer, the self-described one pinched and sad.</span></div>
+        <div class="brief-row"><span class="k">Resolution</span><span class="v">Recognition and release: you're more beautiful than you think. Dove is the guide/mirror that stages the revelation.</span></div>
+        <div class="brief-row"><span class="k">Character / hero</span><span class="v">The woman is the hero; the artist a neutral instrument; Dove the off-screen sage. The product barely appears — Dove is a movement, not a soap.</span></div>
+        <div class="brief-row"><span class="k">Purpose</span><span class="v">Your self-criticism is a distortion, not the truth. The value anchored: authentic self-worth against narrow beauty standards.</span></div>
+      </div>
+      <div class="brief-sec j">
+        <div class="h">Lens B — Persuasion (Fisher)</div>
+        <div class="brief-row"><span class="k">Hangs together?</span><span class="v">Yes — one device (the two sketches) carries a fully unified story from problem to lesson; nothing is extraneous.</span></div>
+        <div class="brief-row"><span class="k">Free of contradiction?</span><span class="v">Internally clean, but a story-vs-teller contradiction bites: Dove champions authentic beauty while its parent markets the opposite, and the casting undercuts "all women."</span></div>
+        <div class="brief-row"><span class="k">Logic of Reasons</span><span class="v">Sound by informal standards — the side-by-side sketches are valid evidence that women describe themselves more harshly than others see them.</span></div>
+        <div class="brief-row"><span class="k">Logic of Good Reasons</span><span class="v">Self-worth is relevant and resonant, but a good-reasons probe asks whether "you're prettier than you think" liberates women or keeps beauty as the axis of their worth.</span></div>
+      </div>
+      <div class="brief-sec j">
+        <div class="h">Synthesis</div>
+        <div class="brief-row"><span class="k">Verdict</span><span class="v"><span class="verdict">Compelling &amp; credible</span> &nbsp;— but right on the border with <em>Polished but hollow</em> because of the characterological strain.</span></div>
+        <div class="brief-row"><span class="k">Brand standing</span><span class="v">Claimed, drifting toward Borrowed — plausible and long-running, but not fully lived.</span></div>
+        <div class="brief-row"><span class="k">The call</span><span class="v">A beautifully built, resonant story — but the gap between what Dove narrates and how it behaves is the seam where a slick story starts to read as marketing. To earn its standing, its actions would have to match the sermon.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- questions ---------------- */
+const Q_A=[
+ {id:"problem",beat:"Beat 01",label:"Problem recognition",hint:"The inciting gap between the consumer's actual state and desired state.",node:true},
+ {id:"conflict",beat:"Beat 02",label:"Conflict & rising action",hint:"The pain points and obstacles that build the tension.",node:true},
+ {id:"climax",beat:"Beat 03",label:"Climax",hint:"The turning point of highest tension.",node:true},
+ {id:"resolution",beat:"Beat 04",label:"Conflict resolution",hint:"Harmony restored — and the role the brand plays in it.",node:true},
+ {id:"character",beat:"Element",label:"Character — who is the hero?",hint:"Is the customer the protagonist, or has the brand cast itself as hero?"},
+ {id:"purpose",beat:"Element",label:"Purpose",hint:"The moral or value the story is anchored in."}
+];
+const Q_B=[
+ {id:"hang",group:"Narrative Probability (Coherence)",label:"Does the story hang together?",hint:"Is it a unified, complete narrative where every part serves one whole?"},
+ {id:"contra",group:"Narrative Probability (Coherence)",label:"Is the plot free of contradictions?",hint:"Any internal inconsistency — in the story, or between the story and its teller?"},
+ {id:"reasons",group:"Narrative Fidelity (Correspondence)",label:"Logic of Reasons",hint:"Is the reasoning sound by the standards of formal and informal logic?"},
+ {id:"goodreasons",group:"Narrative Fidelity (Correspondence)",label:"Logic of Good Reasons",hint:"Are the values it asks us to accept relevant and consistent?"}
+];
+
+/* ---------------- brands ---------------- */
+const BRANDS=[
+ {key:"nike",kicker:"Nike · 2018",title:"Dream Crazy",
+  text:"Nike builds a campaign around athletes who chased goals others called delusional, fronted by Colin Kaepernick — the quarterback who knelt during the anthem and then went unsigned. The narration urges believing in something even if it costs you everything.",
+  a:{problem:"An athlete holds a goal or conviction the world calls crazy — the gap between what they believe they can be and what others will allow.",
+     conflict:"Ridicule and sacrifice pile up: careers risked, doubters everywhere, and Kaepernick going unsigned for taking a stand.",
+     climax:"The turn from \u2018crazy\u2019 to vindicated — belief shown to be justified, capped by the call to sacrifice everything for it.",
+     resolution:"The dreamers are proven right and celebrated, with Nike standing beside the belief when others wouldn\u2019t.",
+     character:"The athletes are the heroes; Nike is the ally that champions and equips them — the customer cast as a believer who defies doubt.",
+     purpose:"Believe in something even if it costs everything — conviction matters more than approval."},
+  b:{hang:"Yes — every athlete vignette serves one throughline (belief against the odds), building to a single call to sacrifice for conviction.",
+     contra:"Mostly, but a skeptic sees tension between \u2018sacrifice everything\u2019 and a global brand monetising that sacrifice — message vs messenger.",
+     reasons:"Sound by informal standards: real athletes doubted and then vindicated are valid evidence that belief can defy the odds.",
+     goodreasons:"Courage and justice are relevant, consistent values, but fidelity is audience-relative — resonant to some, alienating to others."},
+  standing:"claimed",
+  standingNote:"Claimed, and critics argue Borrowed: a global corporation profits from the very sacrifice it celebrates. Standing rests on whether Nike\u2019s own conduct backs the conviction.",
+  quadNote:"Most place it top-right (compelling & credible) for its target audience — but fidelity is audience-relative, so a different audience could push it left or down."},
+
+ {key:"apple",kicker:"Apple · Think Different",title:"The Crazy Ones",
+  text:"Apple casts itself as the tool of misfits, rebels and creative outsiders who change the world. The customer is a creative underdog standing against conformist, beige mass-computing.",
+  a:{problem:"Creative outsiders are boxed in by a conformist, beige computing establishment — the gap between the world as it is and as misfits could remake it.",
+     conflict:"The rebels are dismissed as troublemakers; the friction is visionary individuals against a system that resists change.",
+     climax:"The reframe — the \u2018crazy ones\u2019 are the very people who push humanity forward; those crazy enough to think they can change the world do.",
+     resolution:"The misfit is validated and empowered, with Apple as the tool that lets creative rebels change the world.",
+     character:"The creative rebel (customer) is the hero; Apple is the enabler handing over the instrument of change — barely a product.",
+     purpose:"Honour the misfits; think different — creativity and nonconformity are how the world moves forward."},
+  b:{hang:"Yes — a single celebration of nonconformists, tightly unified, every reference reinforcing one idea.",
+     contra:"A skeptic sees a contradiction: a market-dominant corporation casting itself as the outsider\u2019s champion of rebellion.",
+     reasons:"Holds informally — history\u2019s celebrated changemakers were often dismissed first, supporting \u2018nonconformity drives progress.\u2019",
+     goodreasons:"Creativity and individualism are relevant, consistent values that ring true for self-expressive audiences, though critics call it flattery that sells hardware."},
+  standing:"claimed",
+  standingNote:"Claimed, arguably Earned: decades of design-led products lend real credibility to the \u2018think different\u2019 identity — though it remains a mass-market giant.",
+  quadNote:"Typically top-right (compelling & credible): well-built and resonant for an audience that prizes self-expression."},
+
+ {key:"patagonia",kicker:"Patagonia · 2011",title:"Don't Buy This Jacket",
+  text:"On Black Friday, Patagonia runs a full-page ad telling customers not to buy its jacket unless they truly need it, itemising the environmental cost of making it and urging people to consume less.",
+  a:{problem:"Overconsumption is harming the planet — the gap between how much we buy and how much we actually need, surfaced on the biggest shopping day.",
+     conflict:"The tension is consumption itself: the environmental cost of making even a good product, against a culture built on buying more.",
+     climax:"The provocation lands — a brand telling you not to buy its own product, forcing you to face the true cost of consumption.",
+     resolution:"Harmony through restraint: buy less, buy only what you need, repair what you own — Patagonia as the guide modelling it.",
+     character:"The conscientious consumer is the hero being asked to act; Patagonia is the conscience — arguing against its own sale.",
+     purpose:"Consume less and consume responsibly — the planet matters more than the next transaction."},
+  b:{hang:"Yes — an unusual but fully unified argument: overconsumption, \u2018don\u2019t buy this,\u2019 and \u2018buy less\u2019 form one coherent whole.",
+     contra:"Remarkably free of contradiction, because the brand\u2019s conduct — repairs, giving, durability — matches the message it preaches.",
+     reasons:"Sound: itemising a product\u2019s real environmental cost is valid evidence for consuming less, formally and informally.",
+     goodreasons:"Sustainability and restraint are relevant, consistent values made credible precisely because the brand lives them — high fidelity."},
+  standing:"earned",
+  standingNote:"Earned — the clean case. Repairs, environmental giving and durable products mean the brand\u2019s actions match its sermon, so nothing rings false.",
+  quadNote:"Top-right (compelling & credible), and unusually secure there because standing is earned rather than claimed."},
+
+ {key:"airbnb",kicker:"Airbnb · 2014",title:"Belong Anywhere",
+  text:"Airbnb reframes travel as belonging rather than transacting: the traveller seeks connection and a feeling of home in an unfamiliar place, and hosts are the people who make that belonging possible.",
+  a:{problem:"The traveller feels like an outsider — the gap between anonymous, transactional travel and a genuine sense of belonging.",
+     conflict:"The obstacles are disconnection and unfamiliarity: being a stranger somewhere, wanting to feel at home but held at arm\u2019s length.",
+     climax:"The moment of connection — being welcomed into someone\u2019s home and space, feeling you belong rather than merely visit.",
+     resolution:"Belonging achieved through human hosts, with Airbnb as the connector that turns strangers into hosts and travellers into people who belong.",
+     character:"The traveller (customer) is the hero seeking belonging; hosts are helpers; Airbnb is the platform threading them together.",
+     purpose:"Belonging is a universal need — travel should be about connection and feeling at home, not just transactions."},
+  b:{hang:"Yes — a unified story of belonging, with traveller, host and platform all serving one aspirational theme.",
+     contra:"A contradiction risk: the narrated ideal of warm belonging can clash with lived realities — discrimination, mistrust, purely transactional stays.",
+     reasons:"Emotionally sound but thin on hard evidence — it asserts belonging more than it demonstrates it, leaning on aspiration.",
+     goodreasons:"Belonging is highly relevant and resonant, but fidelity depends on whether the audience\u2019s real experience matches the promise."},
+  standing:"claimed",
+  standingNote:"Claimed: the belonging promise is only as credible as users\u2019 lived experience. Where the platform disappoints, the standing weakens fast.",
+  quadNote:"Well-built (right side), but fidelity is contingent — if lived experience disappoints, it slides toward \u2018polished but hollow.\u2019"},
+
+ {key:"always",kicker:"Always · 2014",title:"#LikeAGirl",
+  text:"The campaign asks people to do things \u2018like a girl.\u2019 Adults mime weakness; young girls, not yet taught the phrase is an insult, do them at full strength — reclaiming a playground put-down as a statement of strength.",
+  a:{problem:"\u2018Like a girl\u2019 has become an insult — the gap between girls\u2019 real confidence and a culture that turns their gender into a put-down.",
+     conflict:"The tension is cultural: adults perform \u2018like a girl\u2019 as weak and silly, revealing how the phrase erodes girls\u2019 confidence at puberty.",
+     climax:"The turn — young girls, who don\u2019t yet hear the insult, do things \u2018like a girl\u2019 at full strength, flipping slur into a statement of power.",
+     resolution:"The put-down is reclaimed as pride, with Always as the advocate inviting everyone to redefine the phrase.",
+     character:"Girls are the heroes whose confidence is at stake; Always is the advocate — the product stays in the background.",
+     purpose:"Girls\u2019 confidence matters and language shapes it — \u2018like a girl\u2019 should mean strength, not weakness."},
+  b:{hang:"Yes — a tightly unified story built on one social experiment that carries the whole argument from problem to reclamation.",
+     contra:"A potential contradiction is the link between the cause (confidence) and the product category (menstrual care) — asserted more than shown.",
+     reasons:"Sound informally: contrasting adults\u2019 and young girls\u2019 interpretations is valid evidence that the insult is learned, not innate.",
+     goodreasons:"Confidence and equality are relevant, widely shared values giving high fidelity, though skeptics question whether a brand is the right messenger."},
+  standing:"claimed",
+  standingNote:"Claimed: the open question is whether a menstrual-care brand has standing to own girls\u2019 confidence — the \u2018femvertising\u2019 debate.",
+  quadNote:"Usually top-right (compelling & credible); the live debate is how far the product\u2013cause gap pulls fidelity down."}
+];
+
+const QUAD={cc:"Compelling & credible",ph:"Polished but hollow",rm:"Resonant but muddled",ff:"Falls flat"};
+const STAND={earned:"Earned — actions back the story",claimed:"Claimed — plausible, not yet proven",borrowed:"Borrowed — leans on unlived values"};
+const STAGE_LABELS=["Brand","Deconstruct","Evaluate","Synthesize","Brief"];
+
+/* ---------------- state ---------------- */
+const state={
+  stage:0,maxStage:0,brandKey:null,
+  aOrder:[],bOrder:[],
+  aPick:{},bPick:{},aChecked:false,bChecked:false,
+  quadrant:"",qx:null,qy:null,standing:"",revealed:false,team:""
+};
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function letter(i){return String.fromCharCode(65+i);}
+function brand(){return BRANDS.find(b=>b.key===state.brandKey);}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------------- rail ---------------- */
+function buildRail(){
+  const ol=$("#rail");ol.innerHTML="";
+  STAGE_LABELS.forEach((lbl,i)=>{
+    const li=document.createElement("li");
+    li.className=(i===state.stage?"active ":"")+(i<state.stage?"done":"");
+    li.innerHTML=`<button ${i<=state.maxStage?"":"disabled"} data-go="${i}"><span class="num">${i<state.stage?"\u2713":String(i+1).padStart(2,"0")}</span><span class="lbl">${lbl}</span></button>`;
+    ol.appendChild(li);
+  });
+}
+
+/* ---------------- stage 0 ---------------- */
+function renderStories(){
+  const g=$("#storyGrid");g.innerHTML="";
+  BRANDS.forEach(s=>{
+    const b=document.createElement("button");
+    b.className="story-card"+(state.brandKey===s.key?" sel":"");
+    b.dataset.story=s.key;
+    b.innerHTML=`<div class="kicker">${esc(s.kicker)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>`;
+    g.appendChild(b);
+  });
+}
+
+/* ---------------- matching render ---------------- */
+function renderBank(elId,order,map,cls){
+  const el=$(elId);
+  el.innerHTML=`<div class="bank-h">Answer bank — ${order.length} statements, scrambled</div>`+
+    order.map((id,i)=>`<div class="bank-item"><span class="bank-letter">${letter(i)}</span><span>${esc(map[id])}</span></div>`).join("");
+}
+function optionList(order){
+  return `<option value="">—</option>`+order.map((id,i)=>`<option value="${id}">${letter(i)}</option>`).join("");
+}
+function renderMatchA(){
+  const b=brand(); const el=$("#matchA"); el.innerHTML="";
+  Q_A.forEach(q=>{
+    const picked=state.aPick[q.id]||"";
+    const chosenTxt = picked ? esc(b.a[picked]) : "";
+    const row=document.createElement("div");
+    row.className="match-row";row.dataset.q=q.id;
+    row.innerHTML=`<div class="match-q"><span class="m-beat">${q.beat}</span><h4>${q.label}</h4></div>
+      <p class="match-hint">${q.hint}</p>
+      <div class="match-ctl">
+        <select class="pair" data-a="${q.id}" aria-label="${q.label}">${optionList(state.aOrder)}</select>
+        <span class="chosen-text">${chosenTxt}</span>
+        <span class="pair-mark"></span>
+      </div>
+      <div class="fix" style="display:none"></div>`;
+    el.appendChild(row);
+    row.querySelector("select").value=picked;
+  });
+  applyMarksA();
+  renderPyramid();
+}
+function renderMatchB(){
+  const b=brand(); const el=$("#matchB"); el.innerHTML="";
+  let lastGroup="";
+  Q_B.forEach(q=>{
+    if(q.group!==lastGroup){const h=document.createElement("div");h.className="subhead";h.textContent=q.group;el.appendChild(h);lastGroup=q.group;}
+    const picked=state.bPick[q.id]||"";
+    const chosenTxt=picked?esc(b.b[picked]):"";
+    const row=document.createElement("div");
+    row.className="match-row j";row.dataset.q=q.id;
+    row.innerHTML=`<div class="match-q"><span class="m-beat">Pair</span><h4>${q.label}</h4></div>
+      <p class="match-hint">${q.hint}</p>
+      <div class="match-ctl">
+        <select class="pair" data-b="${q.id}" aria-label="${q.label}">${optionList(state.bOrder)}</select>
+        <span class="chosen-text">${chosenTxt}</span>
+        <span class="pair-mark"></span>
+      </div>
+      <div class="fix" style="display:none"></div>`;
+    el.appendChild(row);
+    row.querySelector("select").value=picked;
+  });
+  applyMarksB();
+}
+
+function applyMarksA(){
+  const b=brand();
+  Q_A.forEach(q=>{
+    const row=$(`#matchA .match-row[data-q="${q.id}"]`);if(!row)return;
+    const pick=state.aPick[q.id]||"";
+    row.querySelector(".chosen-text").textContent = pick? b.a[pick] : "";
+    const mark=row.querySelector(".pair-mark"), fix=row.querySelector(".fix");
+    row.classList.remove("right","wrong");mark.textContent="";fix.style.display="none";
+    if(state.aChecked&&pick){
+      const ok=pick===q.id;
+      row.classList.add(ok?"right":"wrong");
+      mark.textContent=ok?"\u2713":"\u2717";mark.style.color=ok?"var(--good)":"var(--bad)";
+      fix.style.display="block";fix.className="fix "+(ok?"ok":"no");
+      fix.textContent = ok ? "Correct pairing." : `Intended answer: ${letter(state.aOrder.indexOf(q.id))} — ${b.a[q.id]}`;
+    }
+  });
+  updateScore("A");
+}
+function applyMarksB(){
+  const b=brand();
+  Q_B.forEach(q=>{
+    const row=$(`#matchB .match-row[data-q="${q.id}"]`);if(!row)return;
+    const pick=state.bPick[q.id]||"";
+    row.querySelector(".chosen-text").textContent = pick? b.b[pick] : "";
+    const mark=row.querySelector(".pair-mark"), fix=row.querySelector(".fix");
+    row.classList.remove("right","wrong");mark.textContent="";fix.style.display="none";
+    if(state.bChecked&&pick){
+      const ok=pick===q.id;
+      row.classList.add(ok?"right":"wrong");
+      mark.textContent=ok?"\u2713":"\u2717";mark.style.color=ok?"var(--good)":"var(--bad)";
+      fix.style.display="block";fix.className="fix "+(ok?"ok":"no");
+      fix.textContent = ok ? "Correct pairing." : `Intended answer: ${letter(state.bOrder.indexOf(q.id))} — ${b.b[q.id]}`;
+    }
+  });
+  updateScore("B");
+}
+function updateScore(which){
+  if(which==="A"){
+    const pill=$("#scoreA");
+    if(!state.aChecked){pill.classList.add("hide");return;}
+    const n=Q_A.filter(q=>state.aPick[q.id]===q.id).length;
+    pill.classList.remove("hide");pill.textContent=`${n} / ${Q_A.length} paired correctly`;
+  }else{
+    const pill=$("#scoreB");
+    if(!state.bChecked){pill.classList.add("hide");return;}
+    const n=Q_B.filter(q=>state.bPick[q.id]===q.id).length;
+    pill.classList.remove("hide");pill.textContent=`${n} / ${Q_B.length} paired correctly`;
+  }
+}
+
+/* ---------------- pyramid ---------------- */
+function renderPyramid(){
+  const beats=Q_A.filter(q=>q.node).map(q=>q.id);
+  let allRight=true;
+  beats.forEach(id=>{
+    const node=$(`.node[data-node="${id}"]`);if(!node)return;
+    const pick=state.aPick[id]||"";
+    node.classList.remove("filled","correct","incorrect");
+    node.querySelector(".n-tick").textContent="";
+    if(state.aChecked&&pick){
+      const ok=pick===id;
+      node.classList.add(ok?"correct":"incorrect");
+      node.querySelector(".n-tick").textContent=ok?"\u2713":"";
+      if(!ok)allRight=false;
+    }else if(pick){
+      node.classList.add("filled");
+      node.querySelector(".n-tick").textContent="\u2713";
+      allRight=false;
+    }else{allRight=false;}
+  });
+  $("#ppLine").classList.toggle("live",state.aChecked&&allRight);
+  const done=beats.filter(id=>state.aPick[id]).length;
+  $("#ppNote").textContent = state.aChecked
+    ? (allRight?"Plot mapped correctly — all four beats in place.":"Check the red nodes against the intended pairings.")
+    : `${done} of 4 beats paired.`;
+}
+
+/* ---------------- matrix ---------------- */
+function placeMarker(){
+  const dot=$("#matrixDot");
+  if(state.qx==null){dot.classList.remove("show");return;}
+  dot.classList.add("show");
+  dot.style.left=(state.qx*100)+"%";
+  dot.style.bottom=((1-state.qy)*100)+"%";
+  const coh=state.qx>=.5, fid=(1-state.qy)>=.5;
+  state.quadrant = coh&&fid?"cc":coh&&!fid?"ph":!coh&&fid?"rm":"ff";
+  $("#matrixNote").innerHTML=`Placed in <b>${QUAD[state.quadrant]}</b>. Click again to move it.`;
+}
+function renderReveal(){
+  const b=brand(),box=$("#revealBox");
+  if(!state.revealed){box.classList.remove("show");return;}
+  box.classList.add("show");
+  box.innerHTML=`<span class="rl">One defensible reading</span>
+    <b>Standing:</b> ${esc(b.standingNote)}<br><br>
+    <b>On the map:</b> ${esc(b.quadNote)}`;
+  $$("#standingScale button").forEach(x=>x.classList.toggle("on",x.dataset.standing===state.standing));
+}
+
+/* ---------------- brief ---------------- */
+function briefRow(k,v,tick){
+  const t = tick===undefined?"":`<span class="tick ${tick?"ok":"no"}">${tick?"\u2713 ":"\u2717 "}</span>`;
+  return `<div class="brief-row"><span class="k">${k}</span><span class="v ${v?"":"empty"}">${t}${v?esc(v):"— not paired —"}</span></div>`;
+}
+function renderBrief(){
+  const b=brand();if(!b)return;
+  const aCorrect=Q_A.filter(q=>state.aPick[q.id]===q.id).length;
+  const bCorrect=Q_B.filter(q=>state.bPick[q.id]===q.id).length;
+  const doc=$("#briefDoc");
+  doc.innerHTML=`
+   <div class="brief-head">
+     <span class="kicker">Brand-story deconstruction · ${state.team?esc(state.team):"unnamed team"}</span>
+     <h3>${esc(b.title)}</h3>
+   </div>
+   <div class="brief-body">
+     <div class="brief-sec">
+       <div class="h">The specimen</div>
+       <div class="brief-row"><span class="k">Story</span><span class="v">${esc(b.text)}</span></div>
+     </div>
+     <div class="brief-sec">
+       <div class="h">Lens A — Architecture (Mills &amp; John) &nbsp;·&nbsp; ${aCorrect}/${Q_A.length}</div>
+       ${Q_A.map(q=>{const p=state.aPick[q.id];return briefRow(q.label, p?b.a[p]:"", p?p===q.id:undefined);}).join("")}
+     </div>
+     <div class="brief-sec j">
+       <div class="h">Lens B — Persuasion (Fisher) &nbsp;·&nbsp; ${bCorrect}/${Q_B.length}</div>
+       ${Q_B.map(q=>{const p=state.bPick[q.id];return briefRow(q.label, p?b.b[p]:"", p?p===q.id:undefined);}).join("")}
+     </div>
+     <div class="brief-sec j">
+       <div class="h">Synthesis — the group's call</div>
+       <div class="brief-row"><span class="k">Placed on map</span><span class="v ${state.quadrant?"":"empty"}">${state.quadrant?`<span class="verdict">${QUAD[state.quadrant]}</span>`:"— not placed —"}</span></div>
+       ${briefRow("Brand standing", state.standing?STAND[state.standing]:"")}
+     </div>
+   </div>`;
+}
+
+/* ---------------- stage nav ---------------- */
+function showStage(n){
+  state.stage=n;state.maxStage=Math.max(state.maxStage,n);
+  $$(".stage").forEach(s=>s.classList.remove("on"));
+  $("#stage-"+n).classList.add("on");
+  buildRail();renderNav();
+  if(n===1){renderReadout("#ro1");renderMatchA();}
+  if(n===2){renderReadout("#ro2");renderMatchB();}
+  if(n===3){placeMarker();renderReveal();}
+  if(n===4){renderBrief();}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderReadout(sel){const b=brand();if(!b)return;$(sel).innerHTML=`<span class="kicker">On the table</span><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>`;}
+
+function renderNav(){
+  const n=state.stage;
+  $("#backBtn").style.visibility=n===0?"hidden":"visible";
+  const right=$("#navRight");
+  if(n===0){right.innerHTML=`<button class="btn btn-primary" id="fwd" ${state.brandKey?"":"disabled"}>Deconstruct →</button>`;}
+  else if(n<4){const l=["","Evaluate persuasion →","Synthesize →","Assemble brief →"];right.innerHTML=`<button class="btn btn-primary" id="fwd">${l[n]}</button>`;}
+  else{right.innerHTML=`<button class="btn btn-back" id="copyBrief">Copy brief</button><button class="btn btn-primary" id="printBrief">Print / Save as PDF</button>`;}
+  wireNav();
+}
+function wireNav(){
+  const f=$("#fwd");if(f)f.onclick=()=>{if(state.stage===0&&!state.brandKey){toast("Pick a brand first");return;}showStage(state.stage+1);};
+  const c=$("#copyBrief");if(c)c.onclick=copyBrief;
+  const p=$("#printBrief");if(p)p.onclick=()=>window.print();
+}
+
+function copyBrief(){
+  const b=brand();
+  const L=[`BRAND-STORY DECONSTRUCTION`,`Team: ${state.team||"\u2014"}`,`Brand: ${b.title}`,``,`LENS A — ARCHITECTURE (Mills & John)`];
+  Q_A.forEach(q=>{const p=state.aPick[q.id];L.push(`${q.label}: ${p?b.a[p]:"\u2014"}${p?(p===q.id?"  [\u2713]":"  [\u2717]"):""}`);});
+  L.push(``,`LENS B — PERSUASION (Fisher)`);
+  Q_B.forEach(q=>{const p=state.bPick[q.id];L.push(`${q.label}: ${p?b.b[p]:"\u2014"}${p?(p===q.id?"  [\u2713]":"  [\u2717]"):""}`);});
+  L.push(``,`SYNTHESIS`,`Placed on map: ${state.quadrant?QUAD[state.quadrant]:"\u2014"}`,`Brand standing: ${state.standing?STAND[state.standing]:"\u2014"}`);
+  navigator.clipboard.writeText(L.join("\n")).then(()=>toast("Brief copied")).catch(()=>toast("Copy failed — select manually"));
+}
+
+/* ---------------- wiring ---------------- */
+function pickBrand(key){
+  state.brandKey=key;
+  state.aOrder=shuffle(Q_A.map(q=>q.id));
+  state.bOrder=shuffle(Q_B.map(q=>q.id));
+  state.aPick={};state.bPick={};state.aChecked=false;state.bChecked=false;
+  renderBank("#bankA",state.aOrder,brand().a,false);
+  renderBank("#bankB",state.bOrder,brand().b,true);
+}
+
+function wire(){
+  $("#storyGrid").addEventListener("click",e=>{
+    const b=e.target.closest("[data-story]");if(!b)return;
+    pickBrand(b.dataset.story);renderStories();renderNav();
+    toast("\u201C"+brand().title+"\u201D chosen");
+  });
+  // Lens A selects
+  $("#matchA").addEventListener("change",e=>{
+    const s=e.target.closest("select[data-a]");if(!s)return;
+    state.aPick[s.dataset.a]=s.value;applyMarksA();renderPyramid();
+  });
+  // Lens B selects
+  $("#matchB").addEventListener("change",e=>{
+    const s=e.target.closest("select[data-b]");if(!s)return;
+    state.bPick[s.dataset.b]=s.value;applyMarksB();
+  });
+  $("#checkA").addEventListener("click",()=>{state.aChecked=true;applyMarksA();renderPyramid();toast("Checked — adjust and re-check anytime");});
+  $("#checkB").addEventListener("click",()=>{state.bChecked=true;applyMarksB();toast("Checked — adjust and re-check anytime");});
+  // matrix
+  $("#matrix").addEventListener("click",e=>{
+    const r=e.currentTarget.getBoundingClientRect();
+    state.qx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    state.qy=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+    placeMarker();
+  });
+  $("#standingScale").addEventListener("click",e=>{
+    const b=e.target.closest("[data-standing]");if(!b)return;
+    state.standing=b.dataset.standing;
+    $$("#standingScale button").forEach(x=>x.classList.toggle("on",x===b));
+  });
+  $("#revealBtn").addEventListener("click",()=>{state.revealed=true;renderReveal();});
+  $("#teamName").addEventListener("input",e=>{state.team=e.target.value;renderBrief();});
+  $("#rail").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b||b.disabled)return;showStage(+b.dataset.go);});
+  $("#backBtn").addEventListener("click",()=>{if(state.stage>0)showStage(state.stage-1);});
+  $("#resetBtn").addEventListener("click",()=>{if(confirm("Clear everything and start over?"))location.reload();});
+  // modal
+  const ov=$("#exOverlay");
+  const openEx=()=>{ov.classList.add("open");document.body.style.overflow="hidden";};
+  const closeEx=()=>{ov.classList.remove("open");document.body.style.overflow="";};
+  $("#exampleBtn").addEventListener("click",openEx);
+  $("#exampleBtn2").addEventListener("click",openEx);
+  $("#exClose").addEventListener("click",closeEx);
+  ov.addEventListener("click",e=>{if(e.target===ov)closeEx();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("open"))closeEx();});
+}
+
+window.addEventListener("beforeunload",e=>{
+  if(state.brandKey){e.preventDefault();e.returnValue="";}
+});
+
+renderStories();buildRail();wire();showStage(0);
+</script>
+</body>
+</html>
